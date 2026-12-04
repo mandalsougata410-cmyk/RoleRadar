@@ -237,7 +237,10 @@
                     <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                         Ranked Opportunities & Company Dossier
                     </h3>
-                    <span id="matchCount" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">0 items</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="renderJobs(JOB_DATABASE)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Show All</button>
+                        <span id="matchCount" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">0 items</span>
+                    </div>
                 </div>
                 
                 <div id="jobList" class="flex-1 overflow-y-auto space-y-3.5 pr-1 max-h-[55vh]">
@@ -271,12 +274,12 @@
                 </div>
             </div>
 
-            <div id="dropZone" onclick="document.getElementById('resumeFileInput').click()" ondragover="event.preventDefault(); this.classList.add('border-indigo-500')" ondragleave="this.classList.remove('border-indigo-500')" ondrop="handleResumeDrop(event)" class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl bg-slate-950/70 hover:bg-slate-950 transition cursor-pointer p-4 text-center relative">
-                <div class="text-3xl mb-2 float-icon">📤</div>
-                <p class="text-sm font-semibold text-slate-200">Click or Drag & Drop Resume PDF or Photo</p>
-                <p class="text-xs text-slate-400 mt-1">Supports <span class="text-indigo-400 font-mono">.PDF</span>, <span class="text-indigo-400 font-mono">.PNG</span>, <span class="text-indigo-400 font-mono">.JPG</span>, <span class="text-indigo-400 font-mono">.WEBP</span></p>
-                <p id="selectedFileName" class="text-xs text-amber-400 font-mono mt-2 hidden"></p>
-                <input id="resumeFileInput" type="file" accept=".pdf,image/*,.txt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;" onchange="handleResumeFileSelect(event)">
+            <div id="dropZone" ondragover="event.preventDefault(); this.classList.add('border-indigo-500')" ondragleave="this.classList.remove('border-indigo-500')" ondrop="handleResumeDrop(event)" class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl bg-slate-950/70 hover:bg-slate-950 transition cursor-pointer p-4 text-center relative overflow-hidden">
+                <div class="text-3xl mb-2 float-icon pointer-events-none">📤</div>
+                <p class="text-sm font-semibold text-slate-200 pointer-events-none">Click or Drag & Drop Resume PDF or Photo</p>
+                <p class="text-xs text-slate-400 mt-1 pointer-events-none">Supports <span class="text-indigo-400 font-mono">.PDF</span>, <span class="text-indigo-400 font-mono">.PNG</span>, <span class="text-indigo-400 font-mono">.JPG</span>, <span class="text-indigo-400 font-mono">.WEBP</span></p>
+                <p id="selectedFileName" class="text-xs text-amber-400 font-mono mt-2 hidden pointer-events-none"></p>
+                <input id="resumeFileInput" type="file" accept=".pdf,image/*,.txt" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="handleResumeFileSelect(event)">
             </div>
 
             <div id="resumeScanStatus" class="hidden mt-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-300 flex items-center gap-2">
@@ -1758,6 +1761,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_semiconductor_silicon_routing",
+                    filteredJobs: semiJobs,
                     reply: `💾 **Semiconductor & AI Chip Design Titans (${semiJobs.length} active opportunities):**\n\n` +
                            `${listStr}\n\n` +
                            `• **NVIDIA India (Bengaluru, Pune, Hyderabad):** World #1 AI compute titan offering India's highest stipend (**₹80,000/mo** | PPO: **₹30–45 LPA**) for GPU architecture & CUDA engineering.\n` +
@@ -1775,6 +1779,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_space_and_satellite_router",
+                    filteredJobs: spaceJobs,
                     reply: `🚀 **India's Space & Satellite Technology Ecosystem (${spaceJobs.length} opportunities):**\n\n` +
                            `${listStr}\n\n` +
                            `• **ISRO (URSC Bengaluru & NRSC Hyderabad):** National space agency spearheading Moon/Mars telemetry, deep learning Earth satellite observation, and rocket payload systems.\n` +
@@ -1791,6 +1796,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_fintech_and_biopharma_router",
+                    filteredJobs: bioFinJobs,
                     reply: `🧬 **Fintech, Banking & Life Sciences Leaders (${bioFinJobs.length} opportunities):**\n\n` +
                            `${listStr}\n\n` +
                            `• **Zerodha (Bengaluru JP Nagar):** India's #1 bootstrapped fintech titan powering ultra-low latency trading in Go/Python (₹65,000/mo | PPO: ₹20–30 LPA).\n` +
@@ -1817,6 +1823,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_defense_aerospace_and_mnc_intelligence",
+                    filteredJobs: defenseMncJobs,
                     reply: `✈️ **Aerospace, National Defense & Global Foreign MNC R&D Hubs (${defenseMncJobs.length} active opportunities):**\n\n` +
                            `${listStr}\n\n` +
                            `• **HAL & BEL (Bengaluru):** India's sovereign aerospace and defense electronics titans designing LCA Tejas supersonic fighters and military radar suites.\n` +
@@ -1843,6 +1850,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_conglomerate_ecosystem_router",
+                    filteredJobs: conglomJobs,
                     reply: `🏛️ **India's Top Conglomerates & Mega-Enterprises (${conglomJobs.length} active opportunities):**\n\n` +
                            `${listStr}\n\n` +
                            `• **The Tata Group (Ratan Tata Legacy):** Unifying retail & payments on **Tata Digital (Tata Neu)**, deep learning at **TCS Research & Innovation**, and electric vehicle AI at **Tata Elxsi**.\n` +
@@ -1860,6 +1868,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_energy_and_petroleum_router",
+                    filteredJobs: energyJobs,
                     reply: `🛢️ **Northern India Crude Oil, Refining & Energy Technology Clusters (${energyJobs.length} specialized roles):**\n\n` +
                            `${listStr}\n\n` +
                            `• **Cairn Oil & Gas (Vedanta):** Headquartered in Gurugram, operating India's prolific Barmer basin in Rajasthan with petro-technical cloud & AI seismic processing.\n` +
@@ -1909,6 +1918,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_remote_policy_filter",
+                    filteredJobs: remoteRoles,
                     reply: `🌐 **Found ${remoteRoles.length} Remote-First Opportunities across India!**\n\n` +
                            `Top remote roles include **BrowserStack** (₹65k), **Darwinbox** (₹60k), **HighRadius** (₹65k), **Postman** (₹60k), **Innovaccer** (₹60k), **Tredence** (₹50k), and **Vehere** (₹55k).\n\n` +
                            `I have re-ranked the feed on the right to prioritize 100% remote work-from-home positions!`
@@ -1921,6 +1931,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_regional_cluster_routing",
+                    filteredJobs: kolkataJobs,
                     reply: `📍 **Kolkata Tech Product Hub (${kolkataJobs.length} active opportunities):**\n\n` +
                            `• **Vehere (Salt Lake Sector V):** AI Network Detection & Cyber Intelligence (₹55,000/mo)\n` +
                            `• **Tredence Analytics (Sector V / Victoria Park):** Enterprise AI & Data Science (₹50,000/mo)\n` +
@@ -1936,6 +1947,7 @@
                 return {
                     handled: true,
                     tool: "autonomous_regional_cluster_routing",
+                    filteredJobs: hydJobs,
                     reply: `📍 **Hyderabad Innovation Hub (${hydJobs.length} verified opportunities):**\n\n` +
                            `• **HighRadius (HITEC City):** Autonomous Finance AI (₹65,000/mo)\n` +
                            `• **Darwinbox (Madhapur):** Enterprise HR-Tech Cloud Unicorn (₹60,000/mo)\n` +
@@ -2066,9 +2078,21 @@
             if (autonomousDecision.handled) {
                 toolBadge.innerText = `Tools: ${autonomousDecision.tool}`;
                 appendMessage('agent', autonomousDecision.reply);
-                renderJobs(ranked);
+                renderJobs(autonomousDecision.filteredJobs && autonomousDecision.filteredJobs.length > 0 ? autonomousDecision.filteredJobs : ranked);
                 updateProfile(userProfile);
                 return;
+            }
+
+            // Direct Company / Title / Location Query Filtering
+            const queryWords = lower.split(/\s+/).filter(w => w.length > 2 && !['the', 'and', 'for', 'with', 'show', 'find', 'tell', 'about', 'what', 'roles', 'jobs', 'internships', 'internship', 'company', 'companies', 'want', 'apply'].includes(w));
+            if (queryWords.length > 0) {
+                const directMatches = ranked.filter(j => {
+                    const hay = `${j.company} ${j.title} ${j.location} ${j.domain || ''}`.toLowerCase();
+                    return queryWords.some(w => hay.includes(w));
+                });
+                if (directMatches.length > 0 && directMatches.length < ranked.length) {
+                    ranked = directMatches;
+                }
             }
 
             // 7. Adaptive Natural Response
