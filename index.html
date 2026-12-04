@@ -2552,7 +2552,13 @@
                     if (typeof Tesseract === 'undefined') {
                         throw new Error("OCR library (Tesseract.js) failed to load. Please check your internet connection.");
                     }
-                    const result = await Tesseract.recognize(selectedResumeFile, 'eng');
+                    const result = await Tesseract.recognize(selectedResumeFile, 'eng', {
+                        logger: m => {
+                            if (statusText && m.status === 'recognizing text') {
+                                statusText.innerText = `Scanning resume photo: ${Math.round((m.progress || 0) * 100)}%`;
+                            }
+                        }
+                    });
                     extractedText = result.data.text;
                 }
 
