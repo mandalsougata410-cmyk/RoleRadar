@@ -1678,6 +1678,25 @@
         updateSavedCount();
         initAutonomousGoogleStream();
 
+        function toggleQuickFiltersMenu() {
+            const menu = document.getElementById('quickFiltersMenu');
+            const arrow = document.getElementById('quickFiltersArrow');
+            if (menu) {
+                menu.classList.toggle('hidden');
+                if (arrow) {
+                    arrow.style.transform = menu.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            }
+        }
+
+        function selectQuickFilter(text) {
+            const menu = document.getElementById('quickFiltersMenu');
+            const arrow = document.getElementById('quickFiltersArrow');
+            if (menu) menu.classList.add('hidden');
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+            quickQuery(text);
+        }
+
         function quickQuery(text) {
             chatInput.value = text;
             processUserMessage(text);
