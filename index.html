@@ -226,7 +226,15 @@
                 <div id="userMemory" class="space-y-2 text-xs text-slate-300">
                     <div><span class="text-slate-500">Candidate:</span> <span id="memName" class="font-semibold text-slate-200">You (Guest Job Seeker)</span></div>
                     <div><span class="text-slate-500">Extracted Skills:</span> <span id="memSkills" class="font-normal text-slate-500 italic">None detected yet (Tell me your tech stack!)</span></div>
-                    <div><span class="text-slate-500">Target Stipend:</span> <span id="memStipend" class="font-medium text-slate-200">NULL</span></div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-slate-500">Target Stipend:</span>
+                        <span id="memStipend" class="font-medium text-slate-200">NULL</span>
+                        <button type="button" onclick="toggleStipendEditor()" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition">✎ Set</button>
+                        <div id="stipendEditor" class="hidden flex items-center gap-1 mt-1 w-full">
+                            <input id="customStipendInput" type="number" min="0" step="5000" placeholder="e.g. 50000" class="w-28 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                            <button type="button" onclick="saveCustomStipend()" class="text-[10px] px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Apply</button>
+                        </div>
+                    </div>
                     <div><span class="text-slate-500">Preferred Locations:</span> <span id="memLoc" class="font-medium text-slate-200">Open to Any / Remote</span></div>
                 </div>
             </div>
@@ -2606,6 +2614,36 @@
             updateProfile(userProfile);
             renderJobs(JOB_DATABASE);
             appendMessage('agent', '🧹 Memory cleared! You can now start with a fresh slate or paste a new resume.');
+        }
+
+        function toggleStipendEditor() {
+            const ed = document.getElementById('stipendEditor');
+            if (ed) {
+                ed.classList.toggle('hidden');
+                if (!ed.classList.contains('hidden')) {
+                    const inp = document.getElementById('customStipendInput');
+                    if (inp) {
+                        inp.value = userProfile.min_stipend || '';
+                        inp.focus();
+                    }
+                }
+            }
+        }
+
+        function saveCustomStipend() {
+            const inp = document.getElementById('customStipendInput');
+            const ed = document.getElementById('stipendEditor');
+            if (!inp) return;
+            const val = parseInt(inp.value);
+            userProfile.min_stipend = (!isNaN(val) && val > 0) ? val : null;
+            localStorage.setItem('roleradar_user_profile', JSON.stringify(userProfile));
+            updateProfile(userProfile);
+            if (ed) ed.classList.add('hidden');
+            if (userProfile.min_stipend) {
+                quickQuery(\Show me internships paying at least ₹\/month\);
+            } else {
+                renderJobs(JOB_DATABASE);
+            }
         }
 
         function updateProfile(prof) {
