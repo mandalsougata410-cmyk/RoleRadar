@@ -151,21 +151,42 @@
                     </button>
                 </form>
 
-                <!-- City & Query Quick Pills -->
-                <div class="flex flex-wrap gap-2 mt-3">
-                    <button onclick="quickQuery('Internships in Kolkata Salt Lake Sector V and New Town')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/20 transition">📍 Kolkata (Salt Lake / Remote)</button>
-                    <button onclick="quickQuery('Product startups in Hyderabad HITEC City')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white border border-sky-500/20 transition">📍 Hyderabad (HITEC City)</button>
-                    <button onclick="quickQuery('Remote Python & AI internships paying above 50k')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 hover:text-white border border-emerald-500/20 transition">🌐 Remote Python >50k</button>
-                    <button onclick="quickQuery('Pune and Western India enterprise SaaS roles')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition">📍 Pune & SaaS</button>
-                    <button onclick="quickQuery('Regional Indian tech hubs like Jaipur, Bhubaneswar, Chandigarh')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700 transition">🏙️ Regional Hubs</button>
-                    <button onclick="quickQuery('Top Indian conglomerates like Tata, Reliance Jio, and Adani')" class="text-xs px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-200 hover:text-white border border-amber-500/30 transition">🏛️ Conglomerates (Tata, Reliance, Adani)</button>
-                    <button onclick="quickQuery('Defense and Aerospace enterprises like HAL, BEL, DRDO')" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 hover:text-white border border-sky-500/30 transition">✈️ Defense & Aerospace (HAL, BEL, DRDO)</button>
-                    <button onclick="quickQuery('Global aerospace and luxury automotive MNCs in India like Rolls-Royce, Boeing, Mercedes-Benz')" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 hover:text-white border border-indigo-500/30 transition">🏎️ Global MNCs (Rolls-Royce, Boeing, Mercedes-Benz)</button>
-                    <button onclick="quickQuery('Semiconductor chip design titans like NVIDIA, Qualcomm, and Texas Instruments')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white border border-emerald-500/30 transition">💾 Semiconductors (NVIDIA, Qualcomm, TI)</button>
-                    <button onclick="quickQuery('National space missions and satellite AI at ISRO')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-white border border-amber-500/30 transition">🚀 Space & Satellites (ISRO)</button>
-                    <button onclick="quickQuery('Top Fintech banks and biopharma like Zerodha, HDFC Bank, Biocon, Dr Reddys')" class="text-xs px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-white border border-purple-500/30 transition">🧬 Fintech & Pharma (Zerodha, Biocon)</button>
-                    <button onclick="quickQuery('Northern India crude oil, refineries, and energy tech like Cairn, IOCL, ONGC')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-white border border-amber-500/30 transition">🛢️ Northern India Crude & Energy Tech</button>
-                    <button onclick="showSavedWishlist()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 transition">★ View Wishlist</button>
+                <!-- Compact Quick Filters Icon Menu -->
+                <div class="mt-2.5 flex items-center justify-between gap-2 relative">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleQuickFiltersMenu()" id="quickFiltersBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5 font-medium shadow-sm active:scale-95">
+                            <span>🎛️</span>
+                            <span>Explore Hubs & Sectors</span>
+                            <span id="quickFiltersArrow" class="text-[10px] text-slate-400 transition-transform">▾</span>
+                        </button>
+                        <button type="button" onclick="showSavedWishlist()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 transition flex items-center gap-1 font-medium active:scale-95">
+                            <span>★</span>
+                            <span>Wishlist</span>
+                        </button>
+                    </div>
+                    <span class="text-[11px] text-slate-500 hidden sm:inline">60+ verified orgs</span>
+
+                    <!-- Collapsible Popover Menu -->
+                    <div id="quickFiltersMenu" class="hidden absolute bottom-full left-0 mb-2 w-full sm:w-[480px] bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl z-50">
+                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">📍 Indian Hubs & Industry Sectors</span>
+                            <button type="button" onclick="toggleQuickFiltersMenu()" class="text-xs text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-slate-800">✕</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="selectQuickFilter('Internships in Kolkata Salt Lake Sector V and New Town')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/20 transition">📍 Kolkata (Salt Lake / Remote)</button>
+                            <button type="button" onclick="selectQuickFilter('Product startups in Hyderabad HITEC City')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white border border-sky-500/20 transition">📍 Hyderabad (HITEC City)</button>
+                            <button type="button" onclick="selectQuickFilter('Remote Python & AI internships paying above 50k')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 hover:text-white border border-emerald-500/20 transition">🌐 Remote Python >50k</button>
+                            <button type="button" onclick="selectQuickFilter('Pune and Western India enterprise SaaS roles')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition">📍 Pune & SaaS</button>
+                            <button type="button" onclick="selectQuickFilter('Regional Indian tech hubs like Jaipur, Bhubaneswar, Chandigarh')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700 transition">🏙️ Regional Hubs</button>
+                            <button type="button" onclick="selectQuickFilter('Top Indian conglomerates like Tata, Reliance Jio, and Adani')" class="text-xs px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-200 hover:text-white border border-amber-500/30 transition">🏛️ Conglomerates (Tata, Reliance, Adani)</button>
+                            <button type="button" onclick="selectQuickFilter('Defense and Aerospace enterprises like HAL, BEL, DRDO')" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 hover:text-white border border-sky-500/30 transition">✈️ Defense & Aerospace (HAL, BEL, DRDO)</button>
+                            <button type="button" onclick="selectQuickFilter('Global aerospace and luxury automotive MNCs in India like Rolls-Royce, Boeing, Mercedes-Benz')" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 hover:text-white border border-indigo-500/30 transition">🏎️ Global MNCs (Rolls-Royce, Boeing, Mercedes-Benz)</button>
+                            <button type="button" onclick="selectQuickFilter('Semiconductor chip design titans like NVIDIA, Qualcomm, and Texas Instruments')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white border border-emerald-500/30 transition">💾 Semiconductors (NVIDIA, Qualcomm, TI)</button>
+                            <button type="button" onclick="selectQuickFilter('National space missions and satellite AI at ISRO')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-white border border-amber-500/30 transition">🚀 Space & Satellites (ISRO)</button>
+                            <button type="button" onclick="selectQuickFilter('Top Fintech banks and biopharma like Zerodha, HDFC Bank, Biocon, Dr Reddys')" class="text-xs px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-white border border-purple-500/30 transition">🧬 Fintech & Pharma (Zerodha, Biocon)</button>
+                            <button type="button" onclick="selectQuickFilter('Northern India crude oil, refineries, and energy tech like Cairn, IOCL, ONGC')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-white border border-amber-500/30 transition">🛢️ Northern India Crude & Energy Tech</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
