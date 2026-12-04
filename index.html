@@ -2282,8 +2282,8 @@
 
         
         // --- AUTONOMOUS GOOGLE INTELLIGENCE STREAM & SELF-UPDATING ENGINE ---
-        let autoSyncTimer = null;
-        let lastSyncTime = new Date();
+        var autoSyncTimer = null;
+        var lastSyncTime = new Date();
 
         function initAutonomousGoogleStream() {
             const syncEl = document.getElementById('syncText');
