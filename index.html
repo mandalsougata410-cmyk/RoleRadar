@@ -2668,7 +2668,7 @@
             updateProfile(userProfile);
             if (ed) ed.classList.add('hidden');
             if (userProfile.min_stipend) {
-                quickQuery(\Show me internships paying at least ₹\/month\);
+                quickQuery("Show me internships paying at least ₹" + userProfile.min_stipend.toLocaleString() + "/month");
             } else {
                 renderJobs(JOB_DATABASE);
             }
