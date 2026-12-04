@@ -1750,6 +1750,34 @@
         function runAutonomousDecisionEngine(query, userProf, allJobs) {
             const q = query.toLowerCase().trim();
 
+            // Intent 0: Out of India / International / Abroad / Global Roles
+            if (q.includes("out of india") || q.includes("outside india") || q.includes("abroad") || q.includes("international") || q.includes("foreign") || q.includes("usa") || q.includes("uk") || q.includes("europe") || q.includes("germany") || q.includes("global")) {
+                let globalMncs = allJobs.filter(j =>
+                    j.company.includes("Rolls-Royce") ||
+                    j.company.includes("Boeing") ||
+                    j.company.includes("Mercedes-Benz") ||
+                    j.company.includes("NVIDIA") ||
+                    j.company.includes("Qualcomm") ||
+                    j.company.includes("Texas Instruments") ||
+                    j.company.includes("Postman") ||
+                    j.company.includes("Druva") ||
+                    j.company.includes("Icertis") ||
+                    j.company.includes("Freshworks")
+                );
+                let listStr = globalMncs.slice(0, 6).map((j, i) => `${i+1}. **${j.company}** (${j.title}) — 🌍 HQ: ${j.headquarters || j.location} | 💰 **₹${j.stipend.toLocaleString()}/mo**`).join('\n');
+
+                return {
+                    handled: true,
+                    tool: "autonomous_global_and_international_router",
+                    filteredJobs: globalMncs,
+                    reply: `🌍 **International & Out-of-India Opportunities:**\n\n` +
+                           `Right now, RoleRadar's verified database focuses on **India-based & Remote-from-India** roles (60+ organizations). However, if you want **international exposure or global team collaboration** (US, UK, Germany), these **${globalMncs.length} Global MNCs** in our database work directly with overseas headquarters:\n\n` +
+                           `${listStr}\n\n` +
+                           `💡 *I have filtered the right panel to show these Global MNCs. You can also click **Apply Now** on any of them to open their global career portals!*`
+                };
+            }
+
+
             // Dynamic Knowledge Graph Aggregates
             const allCompanies = [...new Set(allJobs.map(j => j.company))];
             const allLocations = [...new Set(allJobs.map(j => j.location.split('/')[0].trim().replace(/\([^)]*\)/g, '').trim()))];
@@ -2166,7 +2194,7 @@
                     ${isUser ? 'YOU' : '✦'}
                 </div>
                 <div class="${isUser ? 'bg-amber-500/10 border-amber-500/20 text-slate-100 ml-auto' : 'bg-slate-800/70 border-slate-700/50 text-slate-200'} p-3.5 rounded-2xl ${isUser ? 'rounded-tr-none' : 'rounded-tl-none'} border max-w-md text-sm leading-relaxed whitespace-pre-wrap">
-                    ${text}
+                    ${text.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>').replace(/\*([^*]+)\*/g, '<em class="text-amber-300/90">$1</em>')}
                 </div>
             `;
             chatBox.appendChild(div);
