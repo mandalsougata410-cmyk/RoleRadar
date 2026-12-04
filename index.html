@@ -226,7 +226,7 @@
                 <div id="userMemory" class="space-y-2 text-xs text-slate-300">
                     <div><span class="text-slate-500">Candidate:</span> <span id="memName" class="font-semibold text-slate-200">You (Guest Job Seeker)</span></div>
                     <div><span class="text-slate-500">Extracted Skills:</span> <span id="memSkills" class="font-normal text-slate-500 italic">None detected yet (Tell me your tech stack!)</span></div>
-                    <div><span class="text-slate-500">Target Stipend:</span> <span id="memStipend" class="font-medium text-slate-200">Flexible (Any)</span></div>
+                    <div><span class="text-slate-500">Target Stipend:</span> <span id="memStipend" class="font-medium text-slate-200">NULL</span></div>
                     <div><span class="text-slate-500">Preferred Locations:</span> <span id="memLoc" class="font-medium text-slate-200">Open to Any / Remote</span></div>
                 </div>
             </div>
@@ -1966,12 +1966,30 @@
             let tools = ["search_jobs"];
             let memoryUpdated = false;
             
-            // 1. Candidate Name Detection
-            const nameMatch = text.match(/(?:my name is|i am|i'm|this is)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
+            // 1. Candidate Name Detection (Conversational + Resume Header)
+            const nameMatch = text.match(/(?:my name is|i am|i'm|this is|name\s*[:\-])\s*([A-Za-z]+(?:\s+[A-Za-z]+){0,2})/i);
             if (nameMatch && nameMatch[1]) {
                 const detectedName = nameMatch[1].trim();
-                if (!['looking', 'searching', 'interested', 'skilled', 'based'].includes(detectedName.toLowerCase())) {
+                if (!['looking', 'searching', 'interested', 'skilled', 'based', 'applying', 'a', 'the'].includes(detectedName.toLowerCase())) {
                     userProfile.name = detectedName;
+                    memoryUpdated = true;
+                    tools.push("update_candidate_identity");
+                }
+            } else if (text.length > 80) {
+                // Resume mode: extract name from the top of the resume
+                const skipWords = ['resume', 'curriculum', 'vitae', 'cv', 'profile', 'summary', 'objective', 'contact', 'email', 'phone', 'mobile', 'address', 'skills', 'education', 'experience', 'projects'];
+                const words = text.trim().replace(/[^A-Za-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+                const nameParts = [];
+                for (let i = 0; i < Math.min(words.length, 6); i++) {
+                    const w = words[i];
+                    if (skipWords.includes(w.toLowerCase())) continue;
+                    if (/^[A-Za-z]{2,20}$/.test(w)) {
+                        nameParts.push(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+                        if (nameParts.length === 2) break;
+                    }
+                }
+                if (nameParts.length >= 1) {
+                    userProfile.name = nameParts.join(' ');
                     memoryUpdated = true;
                     tools.push("update_candidate_identity");
                 }
@@ -2608,7 +2626,7 @@
                 }
             }
             if (stipendEl) {
-                stipendEl.innerText = prof.min_stipend ? `₹${prof.min_stipend.toLocaleString()}/mo` : "Flexible (Any)";
+                stipendEl.innerText = prof.min_stipend ? `₹${prof.min_stipend.toLocaleString()}/mo` : "NULL";
             }
             if (locEl) {
                 if (prof.locations && prof.locations.length > 0) {
