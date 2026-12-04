@@ -80,6 +80,8 @@
             animation: subtle-pulse 3s infinite ease-in-out;
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
 
@@ -237,7 +239,7 @@
         </div>
     </div>
 
-    <!-- Interactive Resume & ATS Skill Scanner Modal -->
+    <!-- Interactive Resume & ATS Skill Scanner Modal (PDF & Photo Upload) -->
     <div id="resumeModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button onclick="closeResumeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">&times;</button>
@@ -246,17 +248,27 @@
                     📄
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-slate-100">Instant ATS Resume & Stack Parser</h3>
-                    <p class="text-xs text-slate-400">Paste your resume bio or skills to instantly extract your profile & re-rank roles</p>
+                    <h3 class="text-base font-bold text-slate-100">ATS Resume & Photo Scanner</h3>
+                    <p class="text-xs text-slate-400">Upload your Resume (PDF or Photo/Screenshot) for instant AI analysis</p>
                 </div>
             </div>
 
-            <textarea id="resumeInputText" rows="6" placeholder="Paste your resume text or bio here (e.g. 'Experienced in Python, FastAPI, Docker, and PostgreSQL with interest in AI agents and remote work in Kolkata or Bengaluru...')" 
-                      class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"></textarea>
+            <label for="resumeFileInput" id="dropZone" class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl bg-slate-950/70 hover:bg-slate-950 transition cursor-pointer p-4 text-center">
+                <div class="text-3xl mb-2">📤</div>
+                <p class="text-sm font-semibold text-slate-200">Click to upload Resume PDF or Photo</p>
+                <p class="text-xs text-slate-400 mt-1">Supports <span class="text-indigo-400 font-mono">.PDF</span>, <span class="text-indigo-400 font-mono">.PNG</span>, <span class="text-indigo-400 font-mono">.JPG</span>, <span class="text-indigo-400 font-mono">.WEBP</span></p>
+                <p id="selectedFileName" class="text-xs text-amber-400 font-mono mt-2 hidden"></p>
+                <input id="resumeFileInput" type="file" accept=".pdf,image/*" class="hidden" onchange="handleResumeFileSelect(event)">
+            </label>
+
+            <div id="resumeScanStatus" class="hidden mt-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-300 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping"></span>
+                <span id="resumeScanStatusText">Analyzing document...</span>
+            </div>
 
             <div class="mt-4 flex gap-2">
-                <button onclick="analyzeResumeText()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
-                    ⚡ Parse Profile & Re-Rank Roles
+                <button id="analyzeFileBtn" onclick="processUploadedResume()" disabled class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
+                    ⚡ Scan Resume & Re-Rank Roles
                 </button>
                 <button onclick="closeResumeModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
                     Cancel
@@ -2399,12 +2411,66 @@
             document.getElementById('resumeModal').classList.add('hidden');
         }
 
-        function analyzeResumeText() {
-            const text = document.getElementById('resumeInputText').value.trim();
-            if (!text) return;
-            closeResumeModal();
-            appendMessage('user', `📄 [Submitted Resume for ATS Parsing]:\n"${text.substring(0, 150)}..."`);
-            runAgentLocally(text);
+        let selectedResumeFile = null;
+
+        function handleResumeFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            selectedResumeFile = file;
+            const nameEl = document.getElementById('selectedFileName');
+            const btn = document.getElementById('analyzeFileBtn');
+            if (nameEl) {
+                nameEl.innerText = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                nameEl.classList.remove('hidden');
+            }
+            if (btn) btn.disabled = false;
+        }
+
+        async function processUploadedResume() {
+            if (!selectedResumeFile) return;
+            const statusBox = document.getElementById('resumeScanStatus');
+            const statusText = document.getElementById('resumeScanStatusText');
+            const btn = document.getElementById('analyzeFileBtn');
+
+            if (statusBox) statusBox.classList.remove('hidden');
+            if (btn) btn.disabled = true;
+
+            try {
+                let extractedText = "";
+                if (selectedResumeFile.type === "application/pdf" || selectedResumeFile.name.toLowerCase().endsWith(".pdf")) {
+                    if (statusText) statusText.innerText = "Extracting text from PDF resume...";
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const arrayBuffer = await selectedResumeFile.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        extractedText += content.items.map(item => item.str).join(' ') + '\n';
+                    }
+                } else if (selectedResumeFile.type.startsWith("image/")) {
+                    if (statusText) statusText.innerText = "Running OCR on resume photo (this may take a few seconds)...";
+                    const result = await Tesseract.recognize(selectedResumeFile, 'eng');
+                    extractedText = result.data.text;
+                }
+
+                extractedText = extractedText.trim();
+                if (!extractedText) {
+                    if (statusText) statusText.innerText = "Could not extract text from this file. Please try a clearer PDF or photo.";
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+
+                closeResumeModal();
+                if (statusBox) statusBox.classList.add('hidden');
+                if (btn) btn.disabled = false;
+
+                appendMessage('user', `📄 [Uploaded Resume: ${selectedResumeFile.name}] — Extracted ${extractedText.length} characters for ATS analysis.`);
+                runAgentLocally(extractedText);
+            } catch (err) {
+                console.error(err);
+                if (statusText) statusText.innerText = "Error reading file: " + err.message;
+                if (btn) btn.disabled = false;
+            }
         }
 
         function resetProfileMemory() {
