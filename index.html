@@ -2516,8 +2516,16 @@
 
             try {
                 let extractedText = "";
-                if (selectedResumeFile.type === "application/pdf" || selectedResumeFile.name.toLowerCase().endsWith(".pdf")) {
+                const fname = selectedResumeFile.name.toLowerCase();
+
+                if (selectedResumeFile.type === "text/plain" || fname.endsWith(".txt") || fname.endsWith(".md")) {
+                    if (statusText) statusText.innerText = "Reading text resume...";
+                    extractedText = await selectedResumeFile.text();
+                } else if (selectedResumeFile.type === "application/pdf" || fname.endsWith(".pdf")) {
                     if (statusText) statusText.innerText = "Extracting text from PDF resume...";
+                    if (typeof pdfjsLib === 'undefined') {
+                        throw new Error("PDF.js library failed to load. Please check your internet connection.");
+                    }
                     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                     const arrayBuffer = await selectedResumeFile.arrayBuffer();
                     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -2526,13 +2534,29 @@
                         const content = await page.getTextContent();
                         extractedText += content.items.map(item => item.str).join(' ') + '\n';
                     }
-                } else if (selectedResumeFile.type.startsWith("image/")) {
-                    if (statusText) statusText.innerText = "Running OCR on resume photo (this may take a few seconds)...";
+
+                    // Fallback for scanned image PDFs: render page 1 to canvas and run OCR
+                    if (!extractedText.trim() && typeof Tesseract !== 'undefined') {
+                        if (statusText) statusText.innerText = "Scanned PDF detected — running OCR on page 1...";
+                        const page = await pdf.getPage(1);
+                        const viewport = page.getViewport({ scale: 1.5 });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                        const ocrRes = await Tesseract.recognize(canvas, 'eng');
+                        extractedText = ocrRes.data.text;
+                    }
+                } else if (selectedResumeFile.type.startsWith("image/") || fname.match(/\.(png|jpg|jpeg|webp)$/)) {
+                    if (statusText) statusText.innerText = "Running OCR on resume photo (please wait a few seconds)...";
+                    if (typeof Tesseract === 'undefined') {
+                        throw new Error("OCR library (Tesseract.js) failed to load. Please check your internet connection.");
+                    }
                     const result = await Tesseract.recognize(selectedResumeFile, 'eng');
                     extractedText = result.data.text;
                 }
 
-                extractedText = extractedText.trim();
+                extractedText = (extractedText || "").trim();
                 if (!extractedText) {
                     if (statusText) statusText.innerText = "Could not extract text from this file. Please try a clearer PDF or photo.";
                     if (btn) btn.disabled = false;
@@ -2547,7 +2571,7 @@
                 runAgentLocally(extractedText);
             } catch (err) {
                 console.error(err);
-                if (statusText) statusText.innerText = "Error reading file: " + err.message;
+                if (statusText) statusText.innerText = "Error reading file: " + (err.message || err);
                 if (btn) btn.disabled = false;
             }
         }
