@@ -271,13 +271,13 @@
                 </div>
             </div>
 
-            <label for="resumeFileInput" id="dropZone" class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl bg-slate-950/70 hover:bg-slate-950 transition cursor-pointer p-4 text-center">
-                <div class="text-3xl mb-2">📤</div>
-                <p class="text-sm font-semibold text-slate-200">Click to upload Resume PDF or Photo</p>
+            <div id="dropZone" onclick="document.getElementById('resumeFileInput').click()" ondragover="event.preventDefault(); this.classList.add('border-indigo-500')" ondragleave="this.classList.remove('border-indigo-500')" ondrop="handleResumeDrop(event)" class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl bg-slate-950/70 hover:bg-slate-950 transition cursor-pointer p-4 text-center relative">
+                <div class="text-3xl mb-2 float-icon">📤</div>
+                <p class="text-sm font-semibold text-slate-200">Click or Drag & Drop Resume PDF or Photo</p>
                 <p class="text-xs text-slate-400 mt-1">Supports <span class="text-indigo-400 font-mono">.PDF</span>, <span class="text-indigo-400 font-mono">.PNG</span>, <span class="text-indigo-400 font-mono">.JPG</span>, <span class="text-indigo-400 font-mono">.WEBP</span></p>
                 <p id="selectedFileName" class="text-xs text-amber-400 font-mono mt-2 hidden"></p>
-                <input id="resumeFileInput" type="file" accept=".pdf,image/*" class="hidden" onchange="handleResumeFileSelect(event)">
-            </label>
+                <input id="resumeFileInput" type="file" accept=".pdf,image/*,.txt" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;" onchange="handleResumeFileSelect(event)">
+            </div>
 
             <div id="resumeScanStatus" class="hidden mt-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-300 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping"></span>
@@ -2449,6 +2449,23 @@
         }
 
         let selectedResumeFile = null;
+
+        function handleResumeDrop(event) {
+            event.preventDefault();
+            document.getElementById('dropZone').classList.remove('border-indigo-500');
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                selectedResumeFile = file;
+                const nameEl = document.getElementById('selectedFileName');
+                const btn = document.getElementById('analyzeFileBtn');
+                if (nameEl) {
+                    nameEl.innerText = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    nameEl.classList.remove('hidden');
+                }
+                if (btn) btn.disabled = false;
+                processUploadedResume();
+            }
+        }
 
         function handleResumeFileSelect(event) {
             const file = event.target.files[0];
